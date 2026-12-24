@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 @Entity
 @Table(name = "transactions")
 public class Transaction {
@@ -12,12 +17,18 @@ public class Transaction {
     @Column(name = "transaction_id")
     private Long transactionId;
 
+    @NotBlank
+    @Size(max = 50)
     @Column(name = "account_id", nullable = false, length = 50)
     private String accountId;
-
+    
+    @NotNull
+    @DecimalMin("0.01")
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
-
+    
+    @NotBlank
+    @Size(min = 3, max = 3)
     @Column(nullable = false, length = 3)
     private String currency = "CAD";
 

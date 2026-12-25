@@ -40,18 +40,19 @@ public class FrequentTransactionRule implements FraudRule {
                 || transaction.getTransactionTime() == null) {
             return false;
         }
-
-        LocalDateTime windowStart = transaction.getTransactionTime()
-                .minusMinutes(timeWindowMinutes);
-
+    
+        LocalDateTime transactionTime = transaction.getTransactionTime();
+        LocalDateTime windowStart = transactionTime.minusMinutes(timeWindowMinutes);
+    
         long recentTransactions =
-                transactionRepository.countByAccountIdAndTransactionTimeAfter(
+                transactionRepository.countByAccountIdAndTransactionTimeBetween(
                         transaction.getAccountId(),
-                        windowStart
+                        windowStart,
+                        transactionTime
                 );
-
-        //repeated transactions in a short period can indicate automated activity
-        //or unauthorized use so this rule adds risk rather than declaring fraud
+    
+        //only transactions within this account's evaluation window should
+        //actually contribute to the frequency score
         return recentTransactions >= transactionLimit;
     }
 }

@@ -8,8 +8,9 @@ import java.time.LocalDateTime;
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
-    long countByAccountIdAndTransactionTimeAfter(
+    long countByAccountIdAndTransactionTimeBetween(
             String accountId,
-            LocalDateTime time
+            LocalDateTime startTime,
+            LocalDateTime endTime
     );
 }

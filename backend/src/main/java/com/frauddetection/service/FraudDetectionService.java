@@ -1,46 +1,55 @@
 package com.frauddetection.service;
 
+import com.frauddetection.model.FraudAlert;
 import com.frauddetection.model.FraudCheckResult;
 import com.frauddetection.model.Transaction;
-import com.frauddetection.service.rules.FraudRule;
-import org.springframework.beans.factory.annotation.Value;
+import com.frauddetection.repository.FraudAlertRepository;
+import com.frauddetection.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
-import java.math.BigDecimal;
-import java.util.ArrayList;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Optional;
 
 @Service
-public class FraudDetectionService {
+public class TransactionService {
 
-    private final List<FraudRule> fraudRules;
-    private final BigDecimal riskThreshold;
+    private final TransactionRepository transactionRepository;
+    private final FraudAlertRepository fraudAlertRepository;
+    private final FraudDetectionService fraudDetectionService;
 
-    public FraudDetectionService(
-            List<FraudRule> fraudRules,
-            @Value("${fraud.risk.threshold:50.00}") BigDecimal riskThreshold) {
-        this.fraudRules = fraudRules;
-        this.riskThreshold = riskThreshold;
+    public TransactionService(
+            TransactionRepository transactionRepository,
+            FraudAlertRepository fraudAlertRepository,
+            FraudDetectionService fraudDetectionService) {
+        this.transactionRepository = transactionRepository;
+        this.fraudAlertRepository = fraudAlertRepository;
+        this.fraudDetectionService = fraudDetectionService;
     }
 
-    public FraudCheckResult evaluateTransaction(Transaction transaction) {
-        BigDecimal totalRiskScore = BigDecimal.ZERO;
-        List<String> triggeredRules = new ArrayList<>();
+    public List<Transaction> getAllTransactions() {
+        return transactionRepository.findAll();
+    }
 
-        for (FraudRule rule : fraudRules) {
-            if (rule.isTriggered(transaction)) {
-                totalRiskScore = totalRiskScore.add(rule.getRiskScore());
-                triggeredRules.add(rule.getRuleCode());
-            }
+    public Optional<Transaction> getTransactionById(Long id) {
+        return transactionRepository.findById(id);
+    }
+
+    @Transactional
+    public Transaction saveTransaction(Transaction transaction) {
+        Transaction savedTransaction = transactionRepository.save(transaction);
+
+        FraudCheckResult result =
+                fraudDetectionService.evaluateTransaction(savedTransaction);
+
+        if (result.isSuspicious()) {
+            FraudAlert alert = new FraudAlert();
+            alert.setTransaction(savedTransaction);
+            alert.setRiskScore(result.getRiskScore());
+            alert.setReason(String.join(", ", result.getTriggeredRules()));
+
+            fraudAlertRepository.save(alert);
         }
 
-        //a transaction can trigger multiple rules so then the combined score
-        //determines whether it actually needs further investigation
-        boolean suspicious = totalRiskScore.compareTo(riskThreshold) >= 0;
-
-        return new FraudCheckResult(
-                totalRiskScore,
-                suspicious,
-                triggeredRules
-        );
+        return savedTransaction;
     }
 }

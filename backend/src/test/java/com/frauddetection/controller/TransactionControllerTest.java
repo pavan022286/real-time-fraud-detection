@@ -1,0 +1,61 @@
+package com.frauddetection.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.frauddetection.model.Transaction;
+import com.frauddetection.service.TransactionService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import java.math.BigDecimal;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(TransactionController.class)
+class TransactionControllerTest {
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private TransactionService transactionService;
+
+    @Test
+    void shouldCreateTransactionWithValidInput() throws Exception {
+        Transaction transaction = new Transaction();
+        transaction.setAccountId("ACC1001");
+        transaction.setAmount(new BigDecimal("250.00"));
+        transaction.setCurrency("CAD");
+
+        when(transactionService.saveTransaction(any(Transaction.class)))
+                .thenReturn(transaction);
+
+        mockMvc.perform(post("/api/transactions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(transaction)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountId").value("ACC1001"))
+                .andExpect(jsonPath("$.amount").value(250.00));
+    }
+
+    @Test
+    void shouldRejectTransactionWithMissingAccountId() throws Exception {
+        String invalidTransaction = """
+                {
+                    "amount": 250.00,
+                    "currency": "CAD"
+                }
+                """;
+
+        mockMvc.perform(post("/api/transactions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(invalidTransaction))
+                .andExpect(status().isBadRequest());
+    }
+}

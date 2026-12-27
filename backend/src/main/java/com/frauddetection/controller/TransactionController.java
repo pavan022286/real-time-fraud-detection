@@ -1,17 +1,16 @@
 package com.frauddetection.controller;
 
+import com.frauddetection.dto.TransactionResponse;
 import com.frauddetection.model.Transaction;
 import com.frauddetection.service.TransactionService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
-import jakarta.validation.Valid;
-
 @RestController
 @RequestMapping("/api/transactions")
 public class TransactionController {
-
     private final TransactionService transactionService;
 
     public TransactionController(TransactionService transactionService) {
@@ -19,19 +18,29 @@ public class TransactionController {
     }
 
     @GetMapping
-    public List<Transaction> getAllTransactions() {
-        return transactionService.getAllTransactions();
+    public List<TransactionResponse> getAllTransactions() {
+        return transactionService.getAllTransactions()
+                .stream()
+                .map(TransactionResponse::new)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Transaction> getTransactionById(@PathVariable Long id) {
+    public ResponseEntity<TransactionResponse> getTransactionById(
+            @PathVariable Long id) {
+
         return transactionService.getTransactionById(id)
+                .map(TransactionResponse::new)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Transaction createTransaction(@Valid @RequestBody Transaction transaction) {
-        return transactionService.saveTransaction(transaction);
+    public TransactionResponse createTransaction(
+            @Valid @RequestBody Transaction transaction) {
+
+        return new TransactionResponse(
+                transactionService.saveTransaction(transaction)
+        );
     }
 }

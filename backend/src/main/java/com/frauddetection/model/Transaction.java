@@ -100,11 +100,11 @@ public class Transaction {
         this.transactionTime = transactionTime;
     }
 
-    public String getStatus() {
+    public TransactionStatus getStatus() {
         return status;
     }
-
-    public void setStatus(String status) {
+    
+    public void setStatus(TransactionStatus status) {
         this.status = status;
     }
 }

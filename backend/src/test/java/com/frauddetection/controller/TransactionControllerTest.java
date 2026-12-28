@@ -14,6 +14,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import java.util.List;
 
 @WebMvcTest(TransactionController.class)
 class TransactionControllerTest {
@@ -57,5 +63,30 @@ class TransactionControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(invalidTransaction))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnPaginatedTransactions() throws Exception {
+        Transaction transaction = new Transaction();
+        transaction.setAccountId("ACC1001");
+        transaction.setAmount(new BigDecimal("250.00"));
+        transaction.setCurrency("CAD");
+    
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Transaction> transactionPage =
+                new PageImpl<>(List.of(transaction), pageable, 1);
+    
+        when(transactionService.getAllTransactions(pageable))
+                .thenReturn(transactionPage);
+    
+        mockMvc.perform(get("/api/transactions")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].accountId").value("ACC1001"))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.number").value(0));
     }
 }

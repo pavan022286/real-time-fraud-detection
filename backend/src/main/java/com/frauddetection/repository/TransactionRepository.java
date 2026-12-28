@@ -1,5 +1,5 @@
 package com.frauddetection.repository;
-
+import com.frauddetection.model.TransactionStatus;
 import com.frauddetection.model.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -16,5 +16,5 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             LocalDateTime endTime
     );
     
-    Page<Transaction> findByStatus(String status, Pageable pageable);
+    Page<Transaction> findByStatus(TransactionStatus status, Pageable pageable);
 }

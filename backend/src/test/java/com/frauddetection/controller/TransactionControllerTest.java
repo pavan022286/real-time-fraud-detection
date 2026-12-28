@@ -89,4 +89,27 @@ class TransactionControllerTest {
                 .andExpect(jsonPath("$.size").value(10))
                 .andExpect(jsonPath("$.number").value(0));
     }
+
+    @Test
+    void shouldReturnTransactionsFilteredByStatus() throws Exception {
+        Transaction transaction = new Transaction();
+        transaction.setAccountId("ACC1001");
+        transaction.setAmount(new BigDecimal("250.00"));
+        transaction.setCurrency("CAD");
+        transaction.setStatus("PENDING");
+    
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Transaction> transactionPage =
+                new PageImpl<>(List.of(transaction), pageable, 1);
+    
+        when(transactionService.getTransactionsByStatus("PENDING", pageable))
+                .thenReturn(transactionPage);
+    
+        mockMvc.perform(get("/api/transactions/status/PENDING")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
 }

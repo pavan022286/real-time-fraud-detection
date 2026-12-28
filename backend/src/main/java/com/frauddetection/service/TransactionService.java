@@ -28,4 +28,8 @@ public class TransactionService {
     public Transaction saveTransaction(Transaction transaction) {
         return transactionRepository.save(transaction);
     }
+
+    public Page<Transaction> getTransactionsByStatus(String status, Pageable pageable) {
+        return transactionRepository.findByStatus(status, pageable);
+    }
 }

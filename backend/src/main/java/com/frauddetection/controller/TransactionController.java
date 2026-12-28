@@ -42,6 +42,18 @@ public class TransactionController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/status/{status}")
+    public Page<TransactionResponse> getTransactionsByStatus(
+            @PathVariable String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+    
+        Pageable pageable = PageRequest.of(page, size);
+    
+        return transactionService.getTransactionsByStatus(status, pageable)
+                .map(TransactionResponse::new);
+    }
+
     @PostMapping
     public ResponseEntity<TransactionResponse> createTransaction(
             @Valid @RequestBody Transaction transaction) {

@@ -41,8 +41,9 @@ public class Transaction {
     @Column(name = "transaction_time", nullable = false)
     private LocalDateTime transactionTime = LocalDateTime.now();
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String status = "PENDING";
+    private TransactionStatus status = TransactionStatus.PENDING;
 
     public Transaction() {
     }

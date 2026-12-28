@@ -3,6 +3,7 @@ package com.frauddetection.controller;
 import com.frauddetection.dto.TransactionResponse;
 import com.frauddetection.model.Transaction;
 import com.frauddetection.service.TransactionService;
+import com.frauddetection.model.TransactionStatus;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +45,7 @@ public class TransactionController {
 
     @GetMapping("/status/{status}")
     public Page<TransactionResponse> getTransactionsByStatus(
-            @PathVariable String status,
+            @PathVariable TransactionStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
     

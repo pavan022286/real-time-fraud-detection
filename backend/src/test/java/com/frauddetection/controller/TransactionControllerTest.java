@@ -3,6 +3,7 @@ package com.frauddetection.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.frauddetection.model.Transaction;
 import com.frauddetection.service.TransactionService;
+import com.frauddetection.model.TransactionStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -96,14 +97,14 @@ class TransactionControllerTest {
         transaction.setAccountId("ACC1001");
         transaction.setAmount(new BigDecimal("250.00"));
         transaction.setCurrency("CAD");
-        transaction.setStatus("PENDING");
+        transaction.setStatus(TransactionStatus.PENDING)
     
         Pageable pageable = PageRequest.of(0, 10);
         Page<Transaction> transactionPage =
                 new PageImpl<>(List.of(transaction), pageable, 1);
     
-        when(transactionService.getTransactionsByStatus("PENDING", pageable))
-                .thenReturn(transactionPage);
+        when(transactionService.getTransactionsByStatus(TransactionStatus.PENDING, pageable))
+            .thenReturn(transactionPage);
     
         mockMvc.perform(get("/api/transactions/status/PENDING")
                         .param("page", "0")

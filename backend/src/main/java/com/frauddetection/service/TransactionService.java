@@ -2,6 +2,7 @@ package com.frauddetection.service;
 
 import com.frauddetection.model.Transaction;
 import com.frauddetection.repository.TransactionRepository;
+import com.frauddetection.model.TransactionStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,7 +30,8 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
-    public Page<Transaction> getTransactionsByStatus(String status, Pageable pageable) {
+    public Page<Transaction> getTransactionsByStatus(
+            TransactionStatus status, Pageable pageable) {
         return transactionRepository.findByStatus(status, pageable);
     }
 }

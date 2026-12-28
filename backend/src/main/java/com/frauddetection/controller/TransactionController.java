@@ -19,11 +19,14 @@ public class TransactionController {
     }
 
     @GetMapping
-    public List<TransactionResponse> getAllTransactions() {
-        return transactionService.getAllTransactions()
-                .stream()
-                .map(TransactionResponse::new)
-                .toList();
+    public Page<TransactionResponse> getAllTransactions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+    
+        Pageable pageable = PageRequest.of(page, size);
+    
+        return transactionService.getAllTransactions(pageable)
+                .map(TransactionResponse::new);
     }
 
     @GetMapping("/{id}")

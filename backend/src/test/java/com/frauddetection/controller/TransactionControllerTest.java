@@ -39,7 +39,7 @@ class TransactionControllerTest {
         mockMvc.perform(post("/api/transactions")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(transaction)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.accountId").value("ACC1001"))
                 .andExpect(jsonPath("$.amount").value(250.00));
     }
